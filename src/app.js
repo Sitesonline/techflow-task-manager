@@ -1,36 +1,61 @@
 const express = require("express");
 const { criarBanco } = require("./database");
+const criarRotasTarefas = require("./routes/tarefas");
 
-const app = express();
+// Cria a aplicação e permite utilizar bancos diferentes
+function criarApp(db = criarBanco()) {
+    const app = express();
 
-// Inicializa a conexão com o banco de dados
-const db = criarBanco();
+    app.locals.db = db;
 
-app.locals.db = db;
+    // Permite receber dados no formato JSON
+    app.use(express.json());
 
-// Permite receber dados no formato JSON
-app.use(express.json());
-
-// Rota inicial para verificar o funcionamento da API
-app.get("/", (req, res) => {
-    res.json({
-        sistema: "TechFlow Task Manager",
-        mensagem: "API funcionando com sucesso!",
-        status: "online"
+    // Rota inicial da API
+    app.get("/", (req, res) => {
+        res.json({
+            sistema: "TechFlow Task Manager",
+            mensagem: "API funcionando com sucesso!",
+            status: "online"
+        });
     });
-});
 
-// Rota para verificar a conexão com o banco de dados
-app.get("/api/status", (req, res) => {
-    const resultado = db.prepare(
-        "SELECT COUNT(*) AS total FROM tarefas"
-    ).get();
+    // Verifica a conexão com o banco de dados
+    app.get("/api/status", (req, res) => {
+        const resultado = db.prepare(
+            "SELECT COUNT(*) AS total FROM tarefas"
+        ).get();
 
-    res.json({
-        servidor: "online",
-        banco: "conectado",
-        total_tarefas: resultado.total
+        res.json({
+            servidor: "online",
+            banco: "conectado",
+            total_tarefas: resultado.total
+        });
     });
-});
 
-module.exports = app;
+    // Rotas de gerenciamento de tarefas
+    app.use("/api/tarefas", criarRotasTarefas(db));
+
+    // Tratamento de erros
+    app.use((erro, req, res, next) => {
+        if (res.headersSent) {
+            return next(erro);
+        }
+
+        if (erro.status === 400) {
+            return res.status(400).json({
+                erro: "Dados da solicitação inválidos."
+            });
+        }
+
+        console.error(erro);
+
+        res.status(500).json({
+            erro: "Erro interno do servidor."
+        });
+    });
+
+    return app;
+}
+
+module.exports = criarApp;

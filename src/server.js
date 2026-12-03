@@ -1,6 +1,8 @@
-const app = require("./app");
+const criarApp = require("./app");
 
-// Define a porta de execução do servidor
+const app = criarApp();
+
+// Define a porta do servidor
 const PORT = process.env.PORT || 3000;
 
 // Inicializa o servidor
