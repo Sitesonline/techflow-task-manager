@@ -1,0 +1,26 @@
+{
+  "name": "techflow-task-manager",
+  "version": "1.0.0",
+  "description": "O TechFlow Task Manager é um sistema web de gerenciamento de tarefas desenvolvido para simular uma solução da empresa fictícia TechFlow Solutions, destinada a uma startup do setor de logística.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sitesonline/techflow-task-manager.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Sitesonline/techflow-task-manager/issues"
+  },
+  "homepage": "https://github.com/Sitesonline/techflow-task-manager#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
