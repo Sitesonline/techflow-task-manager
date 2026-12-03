@@ -31,6 +31,18 @@ class TarefaRepository {
 
         return new Tarefa(registro);
     }
+
+    // Lista todas as tarefas cadastradas
+    listar() {
+        const registros = this.db.prepare(`
+            SELECT * FROM tarefas
+            ORDER BY id DESC
+        `).all();
+
+        return registros.map(
+            registro => new Tarefa(registro)
+        );
+    }
 }
 
 module.exports = TarefaRepository;

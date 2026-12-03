@@ -30,6 +30,17 @@ function criarRotasTarefas(db) {
         }
     });
 
+    // GET /api/tarefas - Listar tarefas
+    router.get("/", (req, res, next) => {
+        try {
+            const tarefas = controller.listar();
+
+            res.status(200).json(tarefas);
+        } catch (erro) {
+            next(erro);
+        }
+    });
+
     return router;
 }
 

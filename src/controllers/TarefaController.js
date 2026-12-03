@@ -47,6 +47,11 @@ class TarefaController {
 
         return this.repository.criar(tarefa);
     }
+
+    // Retorna todas as tarefas cadastradas
+    listar() {
+        return this.repository.listar();
+    }
 }
 
 module.exports = { TarefaController, ErroValidacao };
