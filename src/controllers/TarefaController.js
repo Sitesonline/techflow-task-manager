@@ -114,6 +114,20 @@ class TarefaController {
             status
         );
     }
+
+    // Calcula os indicadores de desempenho
+    obterIndicadores() {
+        const indicadores = this.repository.obterIndicadores();
+
+        const taxaConclusao = indicadores.total > 0
+            ? (indicadores.concluidas / indicadores.total) * 100
+            : 0;
+
+        return {
+            ...indicadores,
+            taxa_conclusao: Number(taxaConclusao.toFixed(2))
+        };
+    }
 }
 
 module.exports = { TarefaController, ErroValidacao };

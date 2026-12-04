@@ -96,6 +96,31 @@ class TarefaRepository {
 
         return this.buscarPorId(id);
     }
+
+    // Consulta os indicadores de desempenho
+    obterIndicadores() {
+        return this.db.prepare(`
+            SELECT
+                COUNT(*) AS total,
+
+                COUNT(CASE
+                    WHEN status = 'A_FAZER'
+                    THEN 1
+                END) AS a_fazer,
+
+                COUNT(CASE
+                    WHEN status = 'EM_PROGRESSO'
+                    THEN 1
+                END) AS em_progresso,
+
+                COUNT(CASE
+                    WHEN status = 'CONCLUIDO'
+                    THEN 1
+                END) AS concluidas
+
+            FROM tarefas
+        `).get();
+    }
 }
 
 module.exports = TarefaRepository;

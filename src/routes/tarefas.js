@@ -41,6 +41,17 @@ function criarRotasTarefas(db) {
         }
     });
 
+    // GET /api/tarefas/indicadores - Consultar indicadores
+    router.get("/indicadores", (req, res, next) => {
+        try {
+            const indicadores = controller.obterIndicadores();
+
+            res.status(200).json(indicadores);
+        } catch (erro) {
+            next(erro);
+        }
+    });
+
     // PUT /api/tarefas/:id - Editar tarefa
     router.put("/:id", (req, res, next) => {
         try {
