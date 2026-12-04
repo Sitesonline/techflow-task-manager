@@ -1,4 +1,5 @@
 const Tarefa = require("../models/Tarefa");
+const StatusTarefa = require("../models/StatusTarefa");
 
 // Erro específico para dados inválidos
 class ErroValidacao extends Error {}
@@ -94,6 +95,24 @@ class TarefaController {
         const idValidado = this.validarId(id);
 
         return this.repository.excluir(idValidado);
+    }
+
+    // Valida e altera o status da tarefa
+    alterarStatus(id, status) {
+        const idValidado = this.validarId(id);
+
+        const statusPermitidos = Object.values(StatusTarefa);
+
+        if (!statusPermitidos.includes(status)) {
+            throw new ErroValidacao(
+                "Status da tarefa inválido."
+            );
+        }
+
+        return this.repository.alterarStatus(
+            idValidado,
+            status
+        );
     }
 }
 

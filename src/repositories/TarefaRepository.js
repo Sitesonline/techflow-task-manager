@@ -81,6 +81,21 @@ class TarefaRepository {
 
         return resultado.changes > 0;
     }
+
+    // Altera o status de uma tarefa
+    alterarStatus(id, status) {
+        const resultado = this.db.prepare(`
+            UPDATE tarefas
+            SET status = ?
+            WHERE id = ?
+        `).run(status, id);
+
+        if (resultado.changes === 0) {
+            return null;
+        }
+
+        return this.buscarPorId(id);
+    }
 }
 
 module.exports = TarefaRepository;
