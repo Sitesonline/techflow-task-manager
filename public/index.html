@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechFlow Task Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">TF</div>
+            <div>
+                <h2>TechFlow</h2>
+                <small>Task Manager</small>
+            </div>
+        </div>
+
+        <p class="menu-label">WORKSPACE</p>
+
+        <nav>
+            <a href="#dashboard">▦ Dashboard</a>
+            <a href="#tarefas">▤ Gerenciar tarefas</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>TechFlow Solutions</strong>
+            <small>Gestão de operações logísticas</small>
+            <small>UniFECAF | Software Engineering</small>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="header" id="dashboard">
+            <div>
+                <span class="eyebrow">PAINEL OPERACIONAL</span>
+                <h1>Visão geral</h1>
+                <p>Acompanhe e organize as atividades da sua equipe.</p>
+            </div>
+
+            <button class="btn-primary" id="nova-tarefa">
+                + Nova tarefa
+            </button>
+        </header>
+
+        <section class="metrics">
+            <article class="metric-card">
+                <span class="metric-icon blue">▦</span>
+                <p>Total de tarefas</p>
+                <h2 id="total">0</h2>
+            </article>
+
+            <article class="metric-card">
+                <span class="metric-icon orange">◷</span>
+                <p>A Fazer</p>
+                <h2 id="a-fazer">0</h2>
+            </article>
+
+            <article class="metric-card">
+                <span class="metric-icon purple">↻</span>
+                <p>Em Progresso</p>
+                <h2 id="em-progresso">0</h2>
+            </article>
+
+            <article class="metric-card">
+                <span class="metric-icon green">✓</span>
+                <p>Concluídas</p>
+                <h2 id="concluidas">0</h2>
+            </article>
+        </section>
+
+        <section class="performance">
+            <div class="performance-header">
+                <div>
+                    <h3>Desempenho da equipe</h3>
+                    <p>Taxa de conclusão das atividades</p>
+                </div>
+                <strong id="taxa">0%</strong>
+            </div>
+
+            <progress id="barra-progresso" max="100" value="0">
+                0%
+            </progress>
+        </section>
+
+        <section id="tarefas">
+            <div class="section-header">
+                <div>
+                    <h2>Quadro de tarefas</h2>
+                    <p>Gerencie o fluxo de trabalho da operação.</p>
+                </div>
+
+                <button class="btn-secondary" id="atualizar">
+                    ↻ Atualizar
+                </button>
+            </div>
+
+            <p id="mensagem" role="status" aria-live="polite"></p>
+
+            <div class="kanban">
+
+                <section class="column todo">
+                    <div class="column-header">
+                        <h3>A Fazer</h3>
+                        <span id="contador-todo">0</span>
+                    </div>
+                    <div id="lista-todo" class="task-list"></div>
+                </section>
+
+                <section class="column progress">
+                    <div class="column-header">
+                        <h3>Em Progresso</h3>
+                        <span id="contador-progress">0</span>
+                    </div>
+                    <div id="lista-progress" class="task-list"></div>
+                </section>
+
+                <section class="column done">
+                    <div class="column-header">
+                        <h3>Concluído</h3>
+                        <span id="contador-done">0</span>
+                    </div>
+                    <div id="lista-done" class="task-list"></div>
+                </section>
+
+            </div>
+        </section>
+
+        <footer class="footer">
+            TechFlow Task Manager — Projeto acadêmico de Engenharia de Software
+        </footer>
+
+    </main>
+
+    <dialog id="modal">
+        <form id="form-tarefa">
+
+            <div class="modal-header">
+                <h2 id="modal-titulo">Nova tarefa</h2>
+                <button type="button" id="fechar-modal" aria-label="Fechar">✕</button>
+            </div>
+
+            <input type="hidden" id="tarefa-id">
+
+            <label for="titulo">Título da tarefa</label>
+            <input type="text" id="titulo"
+                   placeholder="Ex.: Conferir estoque" required>
+
+            <label for="descricao">Descrição</label>
+            <textarea id="descricao" rows="4"
+                      placeholder="Descreva a atividade"></textarea>
+
+            <label for="responsavel">Responsável</label>
+            <input type="text" id="responsavel"
+                   placeholder="Nome do funcionário" required>
+
+            <p id="erro-form" role="alert"></p>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" id="cancelar">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn-primary" id="salvar">
+                    Salvar tarefa
+                </button>
+            </div>
+
+        </form>
+    </dialog>
+
+        <!-- Modal de confirmação de exclusão -->
+    <dialog id="modal-exclusao"
+            aria-labelledby="titulo-exclusao"
+            aria-describedby="aviso-exclusao">
+
+        <form method="dialog">
+
+            <div class="exclusao-header">
+                <div class="exclusao-icon">
+                    <svg width="26" height="26"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <path d="M3 6h18"/>
+                        <path d="M19 6v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6"/>
+                        <path d="M8 6V3h8v3"/>
+                        <path d="M10 11v6"/>
+                        <path d="M14 11v6"/>
+                    </svg>
+                </div>
+
+                <button type="submit"
+                        value="cancelar"
+                        class="exclusao-fechar"
+                        aria-label="Fechar">
+                    ✕
+                </button>
+            </div>
+
+            <h2 id="titulo-exclusao">
+                Excluir tarefa?
+            </h2>
+
+            <p class="exclusao-descricao">
+                Tem certeza de que deseja excluir esta tarefa?
+            </p>
+
+            <div class="exclusao-tarefa">
+                <span>TAREFA SELECIONADA</span>
+                <strong id="nome-tarefa-exclusao"></strong>
+            </div>
+
+            <div class="exclusao-aviso" id="aviso-exclusao">
+                <span>⚠</span>
+                Esta ação não poderá ser desfeita.
+            </div>
+
+            <div class="exclusao-actions">
+
+                <button type="submit"
+                        value="cancelar"
+                        class="btn-secondary"
+                        autofocus>
+                    Cancelar
+                </button>
+
+                <button type="submit"
+                        value="confirmar"
+                        class="btn-danger">
+                    Excluir tarefa
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+</body>
+</html>

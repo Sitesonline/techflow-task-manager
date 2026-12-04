@@ -1,18 +1,26 @@
 const express = require("express");
+const path = require("node:path");
 const { criarBanco } = require("./database");
 const criarRotasTarefas = require("./routes/tarefas");
 
-// Cria a aplicação e permite utilizar bancos diferentes
+// Cria a aplicação
 function criarApp(db = criarBanco()) {
     const app = express();
 
     app.locals.db = db;
 
-    // Permite receber dados no formato JSON
+    // Permite receber dados JSON
     app.use(express.json());
 
+    // Disponibiliza os arquivos do frontend
+    app.use(
+        express.static(
+            path.join(__dirname, "..", "public")
+        )
+    );
+
     // Rota inicial da API
-    app.get("/", (req, res) => {
+    app.get("/api", (req, res) => {
         res.json({
             sistema: "TechFlow Task Manager",
             mensagem: "API funcionando com sucesso!",
