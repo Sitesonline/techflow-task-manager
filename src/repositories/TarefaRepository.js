@@ -6,7 +6,7 @@ class TarefaRepository {
         this.db = db;
     }
 
-    // Cadastra uma nova tarefa no banco
+    // Cadastra uma nova tarefa
     criar(tarefa) {
         const comando = this.db.prepare(`
             INSERT INTO tarefas (
@@ -25,11 +25,7 @@ class TarefaRepository {
             tarefa.status
         );
 
-        const registro = this.db.prepare(`
-            SELECT * FROM tarefas WHERE id = ?
-        `).get(resultado.lastInsertRowid);
-
-        return new Tarefa(registro);
+        return this.buscarPorId(resultado.lastInsertRowid);
     }
 
     // Lista todas as tarefas cadastradas
@@ -42,6 +38,38 @@ class TarefaRepository {
         return registros.map(
             registro => new Tarefa(registro)
         );
+    }
+
+    // Busca uma tarefa pelo ID
+    buscarPorId(id) {
+        const registro = this.db.prepare(`
+            SELECT * FROM tarefas
+            WHERE id = ?
+        `).get(id);
+
+        return registro ? new Tarefa(registro) : null;
+    }
+
+    // Atualiza os dados de uma tarefa
+    atualizar(id, tarefa) {
+        const resultado = this.db.prepare(`
+            UPDATE tarefas
+            SET titulo = ?,
+                descricao = ?,
+                responsavel = ?
+            WHERE id = ?
+        `).run(
+            tarefa.titulo,
+            tarefa.descricao,
+            tarefa.responsavel,
+            id
+        );
+
+        if (resultado.changes === 0) {
+            return null;
+        }
+
+        return this.buscarPorId(id);
     }
 }
 

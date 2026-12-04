@@ -41,6 +41,32 @@ function criarRotasTarefas(db) {
         }
     });
 
+    // PUT /api/tarefas/:id - Editar tarefa
+    router.put("/:id", (req, res, next) => {
+        try {
+            const tarefa = controller.editar(
+                req.params.id,
+                req.body
+            );
+
+            if (!tarefa) {
+                return res.status(404).json({
+                    erro: "Tarefa não encontrada."
+                });
+            }
+
+            res.status(200).json(tarefa);
+        } catch (erro) {
+            if (erro instanceof ErroValidacao) {
+                return res.status(400).json({
+                    erro: erro.message
+                });
+            }
+
+            next(erro);
+        }
+    });
+
     return router;
 }
 

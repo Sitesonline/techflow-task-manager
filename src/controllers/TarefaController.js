@@ -9,8 +9,8 @@ class TarefaController {
         this.repository = repository;
     }
 
-    // Valida os dados e cadastra uma tarefa
-    criar(dados) {
+    // Valida os dados de uma tarefa
+    validarDados(dados) {
         dados = dados || {};
 
         const { titulo, descricao, responsavel } = dados;
@@ -39,18 +39,54 @@ class TarefaController {
             );
         }
 
-        const tarefa = new Tarefa({
+        return {
             titulo: titulo.trim(),
             descricao: (descricao || "").trim(),
             responsavel: responsavel.trim()
-        });
+        };
+    }
+
+    // Valida o identificador da tarefa
+    validarId(id) {
+        const numero = Number(id);
+
+        if (
+            !/^\d+$/.test(String(id)) ||
+            !Number.isSafeInteger(numero) ||
+            numero <= 0
+        ) {
+            throw new ErroValidacao(
+                "ID da tarefa inválido."
+            );
+        }
+
+        return numero;
+    }
+
+    // Cadastra uma nova tarefa
+    criar(dados) {
+        const dadosValidados = this.validarDados(dados);
+
+        const tarefa = new Tarefa(dadosValidados);
 
         return this.repository.criar(tarefa);
     }
 
-    // Retorna todas as tarefas cadastradas
+    // Retorna todas as tarefas
     listar() {
         return this.repository.listar();
+    }
+
+    // Edita uma tarefa existente
+    editar(id, dados) {
+        const idValidado = this.validarId(id);
+
+        const dadosValidados = this.validarDados(dados);
+
+        return this.repository.atualizar(
+            idValidado,
+            dadosValidados
+        );
     }
 }
 
