@@ -67,6 +67,33 @@ function criarRotasTarefas(db) {
         }
     });
 
+    // DELETE /api/tarefas/:id - Excluir tarefa
+    router.delete("/:id", (req, res, next) => {
+        try {
+            const excluida = controller.excluir(
+                req.params.id
+            );
+
+            if (!excluida) {
+                return res.status(404).json({
+                    erro: "Tarefa não encontrada."
+                });
+            }
+
+            res.status(200).json({
+                mensagem: "Tarefa excluída com sucesso."
+            });
+        } catch (erro) {
+            if (erro instanceof ErroValidacao) {
+                return res.status(400).json({
+                    erro: erro.message
+                });
+            }
+
+            next(erro);
+        }
+    });
+
     return router;
 }
 

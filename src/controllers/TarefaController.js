@@ -88,6 +88,13 @@ class TarefaController {
             dadosValidados
         );
     }
+
+    // Exclui uma tarefa existente
+    excluir(id) {
+        const idValidado = this.validarId(id);
+
+        return this.repository.excluir(idValidado);
+    }
 }
 
 module.exports = { TarefaController, ErroValidacao };

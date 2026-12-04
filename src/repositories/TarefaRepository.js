@@ -71,6 +71,16 @@ class TarefaRepository {
 
         return this.buscarPorId(id);
     }
+
+    // Exclui uma tarefa pelo ID
+    excluir(id) {
+        const resultado = this.db.prepare(`
+            DELETE FROM tarefas
+            WHERE id = ?
+        `).run(id);
+
+        return resultado.changes > 0;
+    }
 }
 
 module.exports = TarefaRepository;
