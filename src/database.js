@@ -1,14 +1,12 @@
 const { DatabaseSync } = require("node:sqlite");
 const path = require("node:path");
 
-// Define o local do banco de dados
 const caminhoBanco = path.join(__dirname, "..", "techflow.db");
 
-// Cria a conexão e inicializa o banco de dados
 function criarBanco(arquivo = caminhoBanco) {
     const db = new DatabaseSync(arquivo);
 
-    // Cria a tabela de tarefas caso ainda não exista
+    // Cria a tabela caso ainda não exista
     db.exec(`
         CREATE TABLE IF NOT EXISTS tarefas (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -21,9 +19,38 @@ function criarBanco(arquivo = caminhoBanco) {
                     'EM_PROGRESSO',
                     'CONCLUIDO'
                 )),
-            criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            prioridade TEXT NOT NULL DEFAULT 'MEDIA'
+                CHECK (prioridade IN (
+                    'BAIXA',
+                    'MEDIA',
+                    'ALTA'
+                ))
         )
     `);
+
+    // Verifica as colunas do banco existente
+    const colunas = db.prepare(
+        "PRAGMA table_info(tarefas)"
+    ).all();
+
+    const possuiPrioridade = colunas.some(
+        coluna => coluna.name === "prioridade"
+    );
+
+    // Migração do banco sem excluir os dados existentes
+    if (!possuiPrioridade) {
+        db.exec(`
+            ALTER TABLE tarefas
+            ADD COLUMN prioridade TEXT
+            NOT NULL DEFAULT 'MEDIA'
+            CHECK (prioridade IN (
+                'BAIXA',
+                'MEDIA',
+                'ALTA'
+            ))
+        `);
+    }
 
     return db;
 }

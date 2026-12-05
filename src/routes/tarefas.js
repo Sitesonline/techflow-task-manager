@@ -30,16 +30,24 @@ function criarRotasTarefas(db) {
         }
     });
 
-    // GET /api/tarefas - Listar tarefas
-    router.get("/", (req, res, next) => {
-        try {
-            const tarefas = controller.listar();
+    // GET /api/tarefas - Listar e filtrar tarefas
+router.get("/", (req, res, next) => {
+    try {
+        const tarefas = controller.listar(
+            req.query.prioridade
+        );
 
-            res.status(200).json(tarefas);
-        } catch (erro) {
-            next(erro);
+        res.status(200).json(tarefas);
+    } catch (erro) {
+        if (erro instanceof ErroValidacao) {
+            return res.status(400).json({
+                erro: erro.message
+            });
         }
-    });
+
+        next(erro);
+    }
+});
 
     // GET /api/tarefas/indicadores - Consultar indicadores
     router.get("/indicadores", (req, res, next) => {

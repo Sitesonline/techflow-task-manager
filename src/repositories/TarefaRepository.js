@@ -1,39 +1,50 @@
 const Tarefa = require("../models/Tarefa");
 
-// Responsável pelas operações no banco de dados
 class TarefaRepository {
     constructor(db) {
         this.db = db;
     }
 
-    // Cadastra uma nova tarefa
+    // Cadastra uma nova tarefa com prioridade
     criar(tarefa) {
         const comando = this.db.prepare(`
             INSERT INTO tarefas (
                 titulo,
                 descricao,
                 responsavel,
-                status
+                status,
+                prioridade
             )
-            VALUES (?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?)
         `);
 
         const resultado = comando.run(
             tarefa.titulo,
             tarefa.descricao,
             tarefa.responsavel,
-            tarefa.status
+            tarefa.status,
+            tarefa.prioridade
         );
 
         return this.buscarPorId(resultado.lastInsertRowid);
     }
 
-    // Lista todas as tarefas cadastradas
-    listar() {
-        const registros = this.db.prepare(`
-            SELECT * FROM tarefas
-            ORDER BY id DESC
-        `).all();
+    // Lista tarefas com filtro opcional de prioridade
+    listar(prioridade) {
+        let registros;
+
+        if (prioridade) {
+            registros = this.db.prepare(`
+                SELECT * FROM tarefas
+                WHERE prioridade = ?
+                ORDER BY id DESC
+            `).all(prioridade);
+        } else {
+            registros = this.db.prepare(`
+                SELECT * FROM tarefas
+                ORDER BY id DESC
+            `).all();
+        }
 
         return registros.map(
             registro => new Tarefa(registro)
@@ -50,18 +61,20 @@ class TarefaRepository {
         return registro ? new Tarefa(registro) : null;
     }
 
-    // Atualiza os dados de uma tarefa
+    // Atualiza os dados da tarefa
     atualizar(id, tarefa) {
         const resultado = this.db.prepare(`
             UPDATE tarefas
             SET titulo = ?,
                 descricao = ?,
-                responsavel = ?
+                responsavel = ?,
+                prioridade = COALESCE(?, prioridade)
             WHERE id = ?
         `).run(
             tarefa.titulo,
             tarefa.descricao,
             tarefa.responsavel,
+            tarefa.prioridade ?? null,
             id
         );
 
@@ -72,7 +85,7 @@ class TarefaRepository {
         return this.buscarPorId(id);
     }
 
-    // Exclui uma tarefa pelo ID
+    // Exclui uma tarefa
     excluir(id) {
         const resultado = this.db.prepare(`
             DELETE FROM tarefas

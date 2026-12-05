@@ -1,10 +1,9 @@
 const Tarefa = require("../models/Tarefa");
 const StatusTarefa = require("../models/StatusTarefa");
+const PrioridadeTarefa = require("../models/PrioridadeTarefa");
 
-// Erro específico para dados inválidos
 class ErroValidacao extends Error {}
 
-// Responsável pelas regras de negócio
 class TarefaController {
     constructor(repository) {
         this.repository = repository;
@@ -14,7 +13,12 @@ class TarefaController {
     validarDados(dados) {
         dados = dados || {};
 
-        const { titulo, descricao, responsavel } = dados;
+        const {
+            titulo,
+            descricao,
+            responsavel,
+            prioridade
+        } = dados;
 
         if (typeof titulo !== "string" || !titulo.trim()) {
             throw new ErroValidacao(
@@ -40,11 +44,30 @@ class TarefaController {
             );
         }
 
+        if (prioridade !== undefined) {
+            this.validarPrioridade(prioridade);
+        }
+
         return {
             titulo: titulo.trim(),
             descricao: (descricao || "").trim(),
-            responsavel: responsavel.trim()
+            responsavel: responsavel.trim(),
+            prioridade
         };
+    }
+
+    // Valida a prioridade
+    validarPrioridade(prioridade) {
+        const prioridadesPermitidas =
+            Object.values(PrioridadeTarefa);
+
+        if (!prioridadesPermitidas.includes(prioridade)) {
+            throw new ErroValidacao(
+                "Prioridade da tarefa inválida."
+            );
+        }
+
+        return prioridade;
     }
 
     // Valida o identificador da tarefa
@@ -73,15 +96,18 @@ class TarefaController {
         return this.repository.criar(tarefa);
     }
 
-    // Retorna todas as tarefas
-    listar() {
-        return this.repository.listar();
+    // Lista tarefas com filtro opcional
+    listar(prioridade) {
+        if (prioridade !== undefined) {
+            this.validarPrioridade(prioridade);
+        }
+
+        return this.repository.listar(prioridade);
     }
 
     // Edita uma tarefa existente
     editar(id, dados) {
         const idValidado = this.validarId(id);
-
         const dadosValidados = this.validarDados(dados);
 
         return this.repository.atualizar(
@@ -97,11 +123,12 @@ class TarefaController {
         return this.repository.excluir(idValidado);
     }
 
-    // Valida e altera o status da tarefa
+    // Valida e altera o status
     alterarStatus(id, status) {
         const idValidado = this.validarId(id);
 
-        const statusPermitidos = Object.values(StatusTarefa);
+        const statusPermitidos =
+            Object.values(StatusTarefa);
 
         if (!statusPermitidos.includes(status)) {
             throw new ErroValidacao(
@@ -117,7 +144,8 @@ class TarefaController {
 
     // Calcula os indicadores de desempenho
     obterIndicadores() {
-        const indicadores = this.repository.obterIndicadores();
+        const indicadores =
+            this.repository.obterIndicadores();
 
         const taxaConclusao = indicadores.total > 0
             ? (indicadores.concluidas / indicadores.total) * 100

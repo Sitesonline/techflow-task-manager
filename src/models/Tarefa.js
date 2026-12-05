@@ -1,6 +1,6 @@
 const StatusTarefa = require("./StatusTarefa");
+const PrioridadeTarefa = require("./PrioridadeTarefa");
 
-// Classe que representa uma tarefa do sistema
 class Tarefa {
     constructor({
         id = null,
@@ -8,7 +8,8 @@ class Tarefa {
         descricao = "",
         responsavel,
         status = StatusTarefa.A_FAZER,
-        criado_em = null
+        criado_em = null,
+        prioridade = PrioridadeTarefa.MEDIA
     }) {
         this.id = id;
         this.titulo = titulo;
@@ -16,6 +17,7 @@ class Tarefa {
         this.responsavel = responsavel;
         this.status = status;
         this.criado_em = criado_em;
+        this.prioridade = prioridade;
     }
 }
 
