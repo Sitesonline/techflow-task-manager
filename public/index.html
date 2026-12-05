@@ -93,9 +93,26 @@
                     <p>Gerencie o fluxo de trabalho da operação.</p>
                 </div>
 
-                <button class="btn-secondary" id="atualizar">
-                    ↻ Atualizar
-                </button>
+                <div class="section-actions">
+
+    <div class="filter-group">
+        <label for="filtro-prioridade">
+            Filtrar por prioridade
+        </label>
+
+        <select id="filtro-prioridade">
+            <option value="">Todas as prioridades</option>
+            <option value="ALTA">Prioridade alta</option>
+            <option value="MEDIA">Prioridade média</option>
+            <option value="BAIXA">Prioridade baixa</option>
+        </select>
+    </div>
+
+    <button class="btn-secondary" id="atualizar">
+        ↻ Atualizar
+    </button>
+
+</div>
             </div>
 
             <p id="mensagem" role="status" aria-live="polite"></p>
@@ -156,7 +173,14 @@
             <label for="responsavel">Responsável</label>
             <input type="text" id="responsavel"
                    placeholder="Nome do funcionário" required>
+            
+            <label for="prioridade">Prioridade da tarefa</label>
 
+            <select id="prioridade" required>
+                <option value="BAIXA">Baixa</option>
+                <option value="MEDIA" selected>Média</option>
+                <option value="ALTA">Alta</option>
+            </select>
             <p id="erro-form" role="alert"></p>
 
             <div class="modal-actions">

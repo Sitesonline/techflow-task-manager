@@ -12,6 +12,18 @@ const statusDisponiveis = {
     CONCLUIDO: "Concluído"
 };
 
+const prioridadesDisponiveis = {
+    ALTA: "ALTA",
+    MEDIA: "MÉDIA",
+    BAIXA: "BAIXA"
+};
+
+const filtroPrioridade = document.getElementById(
+    "filtro-prioridade"
+);
+
+let ultimaConsulta = 0;
+
 // Realiza solicitações para a API
 async function requisicao(url, metodo = "GET", dados) {
     const opcoes = { method: metodo };
@@ -87,6 +99,21 @@ function criarCard(tarefa) {
         "task-id",
         `TAREFA #${tarefa.id}`
     );
+
+    const prioridade = tarefa.prioridade || "MEDIA";
+
+    const prioridadeVisual = criarElemento(
+        "span",
+        `task-priority priority-${prioridade.toLowerCase()}`,
+        prioridadesDisponiveis[prioridade]
+    );
+
+    const cabecalho = criarElemento(
+        "div",
+        "task-top"
+    );
+
+    cabecalho.append(id, prioridadeVisual);
 
     const titulo = criarElemento(
         "h3",
@@ -174,13 +201,13 @@ function criarCard(tarefa) {
     acoes.append(editar, excluir);
 
     card.append(
-        id,
-        titulo,
-        descricao,
-        responsavel,
-        select,
-        acoes
-    );
+    cabecalho,
+    titulo,
+    descricao,
+    responsavel,
+    select,
+    acoes
+);
 
     return card;
 }
@@ -234,12 +261,25 @@ function renderizarTarefas(tarefas) {
     });
 }
 
-// Consulta o backend
+// Consulta o backend com filtro de prioridade
 async function carregarDados() {
+    const consultaAtual = ++ultimaConsulta;
+
+    const prioridade = filtroPrioridade.value;
+
+    const urlTarefas = prioridade
+        ? `${API}?prioridade=${encodeURIComponent(prioridade)}`
+        : API;
+
     const [tarefas, indicadores] = await Promise.all([
-        requisicao(API),
+        requisicao(urlTarefas),
         requisicao(`${API}/indicadores`)
     ]);
+
+    // Evita exibir resultados de consultas antigas
+    if (consultaAtual !== ultimaConsulta) {
+        return;
+    }
 
     renderizarTarefas(tarefas);
     atualizarIndicadores(indicadores);
@@ -265,6 +305,9 @@ function abrirModal(tarefa = null) {
     document.getElementById("responsavel").value =
         tarefa ? tarefa.responsavel : "";
 
+    document.getElementById("prioridade").value =
+        tarefa ? (tarefa.prioridade || "MEDIA") : "MEDIA";
+
     modal.showModal();
 }
 
@@ -278,7 +321,8 @@ formulario.addEventListener("submit", async evento => {
     const dados = {
         titulo: document.getElementById("titulo").value,
         descricao: document.getElementById("descricao").value,
-        responsavel: document.getElementById("responsavel").value
+        responsavel: document.getElementById("responsavel").value,
+        prioridade: document.getElementById("prioridade").value
     };
 
     erroForm.textContent = "";
@@ -398,7 +442,18 @@ document.getElementById("atualizar")
         }
     });
 
-// Carregamento inicial do sistema
+// Atualiza o quadro quando o filtro for alterado
+filtroPrioridade.addEventListener("change", async () => {
+    try {
+        await carregarDados();
+
+        mostrarMensagem("");
+    } catch (erro) {
+        mostrarMensagem(erro.message, true);
+    }
+});
+
+    // Carregamento inicial do sistema
 carregarDados().catch(erro => {
     mostrarMensagem(erro.message, true);
 });

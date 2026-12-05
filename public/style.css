@@ -666,3 +666,118 @@ input:focus, textarea:focus, select:focus {
         animation: none;
     }
 }
+
+/* ======================================
+   PRIORIDADES E FILTROS DE TAREFAS
+====================================== */
+
+/* Área de filtros */
+.section-actions {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.filter-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+#filtro-prioridade {
+    min-width: 190px;
+    padding: 12px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* Cabeçalho do card */
+.task-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Identificação visual das prioridades */
+.task-priority {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.task-priority::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.priority-alta {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.priority-media {
+    background: #fef3c7;
+    color: #a16207;
+}
+
+.priority-baixa {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+/* Seletor de prioridade no formulário */
+#form-tarefa select {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 18px;
+    background: #ffffff;
+    color: #334155;
+    cursor: pointer;
+}
+
+/* Responsividade */
+@media (max-width: 700px) {
+    .section-actions {
+        width: 100%;
+    }
+
+    .filter-group {
+        flex: 1;
+        min-width: 0;
+    }
+
+    #filtro-prioridade {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 420px) {
+    .section-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
