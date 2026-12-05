@@ -270,3 +270,243 @@ describe("TechFlow Task Manager - API de tarefas", () => {
         });
     });
 });
+
+// ==========================================
+// MUDANCA DE ESCOPO - PRIORIDADES E FILTROS
+// ==========================================
+
+describe("Mudanca de escopo - Prioridades", () => {
+
+    // TESTE 14 - Prioridade padrao
+    test("Deve cadastrar tarefa com prioridade media por padrao", async () => {
+        const tarefa = await cadastrarTarefa();
+
+        expect(tarefa.prioridade).toBe("MEDIA");
+    });
+
+    // TESTE 15 - Cadastro com prioridades
+    test("Deve cadastrar tarefas com prioridade alta e baixa", async () => {
+        const tarefaAlta = await cadastrarTarefa({
+            ...tarefaTeste,
+            prioridade: "ALTA"
+        });
+
+        const tarefaBaixa = await cadastrarTarefa({
+            ...tarefaTeste,
+            prioridade: "BAIXA"
+        });
+
+        expect(tarefaAlta.prioridade).toBe("ALTA");
+        expect(tarefaBaixa.prioridade).toBe("BAIXA");
+    });
+
+    // TESTE 16 - Prioridade invalida no cadastro
+    test("Deve rejeitar cadastro com prioridade invalida", async () => {
+        const resposta = await request(app)
+            .post("/api/tarefas")
+            .send({
+                ...tarefaTeste,
+                prioridade: "URGENTE"
+            });
+
+        expect(resposta.status).toBe(400);
+
+        expect(resposta.body.erro).toBe(
+            "Prioridade da tarefa inválida."
+        );
+    });
+
+    // TESTE 17 - Edicao da prioridade
+    test("Deve permitir editar a prioridade de uma tarefa", async () => {
+        const tarefa = await cadastrarTarefa();
+
+        const resposta = await request(app)
+            .put(`/api/tarefas/${tarefa.id}`)
+            .send({
+                ...tarefaTeste,
+                prioridade: "ALTA"
+            });
+
+        expect(resposta.status).toBe(200);
+        expect(resposta.body.prioridade).toBe("ALTA");
+    });
+
+    // TESTE 18 - Preservacao da prioridade
+    test("Deve preservar a prioridade quando nao informada na edicao", async () => {
+        const tarefa = await cadastrarTarefa({
+            ...tarefaTeste,
+            prioridade: "ALTA"
+        });
+
+        const resposta = await request(app)
+            .put(`/api/tarefas/${tarefa.id}`)
+            .send({
+                ...tarefaTeste,
+                titulo: "Conferir estoque geral"
+            });
+
+        expect(resposta.status).toBe(200);
+        expect(resposta.body.prioridade).toBe("ALTA");
+    });
+
+    // TESTE 19 - Prioridade invalida na edicao
+    test("Deve rejeitar prioridade invalida durante a edicao", async () => {
+        const tarefa = await cadastrarTarefa();
+
+        const resposta = await request(app)
+            .put(`/api/tarefas/${tarefa.id}`)
+            .send({
+                ...tarefaTeste,
+                prioridade: "INVALIDA"
+            });
+
+        expect(resposta.status).toBe(400);
+
+        expect(resposta.body.erro).toBe(
+            "Prioridade da tarefa inválida."
+        );
+    });
+
+    // TESTE 20 - Filtro por prioridade
+    test("Deve filtrar corretamente as tres prioridades", async () => {
+        const prioridades = ["ALTA", "MEDIA", "BAIXA"];
+
+        for (const prioridade of prioridades) {
+            await cadastrarTarefa({
+                ...tarefaTeste,
+                prioridade
+            });
+        }
+
+        for (const prioridade of prioridades) {
+            const resposta = await request(app)
+                .get(`/api/tarefas?prioridade=${prioridade}`);
+
+            expect(resposta.status).toBe(200);
+            expect(resposta.body).toHaveLength(1);
+
+            expect(resposta.body[0].prioridade).toBe(
+                prioridade
+            );
+        }
+    });
+
+    // TESTE 21 - Filtro invalido
+    test("Deve rejeitar filtro com prioridade invalida", async () => {
+        const resposta = await request(app)
+            .get("/api/tarefas?prioridade=URGENTE");
+
+        expect(resposta.status).toBe(400);
+
+        expect(resposta.body.erro).toBe(
+            "Prioridade da tarefa inválida."
+        );
+    });
+
+    // TESTE 22 - Indicadores gerais
+    test("Deve manter indicadores gerais independentes dos filtros", async () => {
+        const tarefa = await cadastrarTarefa({
+            ...tarefaTeste,
+            prioridade: "ALTA"
+        });
+
+        await cadastrarTarefa({
+            ...tarefaTeste,
+            prioridade: "BAIXA"
+        });
+
+        await request(app)
+            .patch(`/api/tarefas/${tarefa.id}/status`)
+            .send({
+                status: "CONCLUIDO"
+            })
+            .expect(200);
+
+        await request(app)
+            .get("/api/tarefas?prioridade=ALTA")
+            .expect(200);
+
+        const resposta = await request(app)
+            .get("/api/tarefas/indicadores");
+
+        expect(resposta.status).toBe(200);
+
+        expect(resposta.body).toEqual({
+            total: 2,
+            a_fazer: 1,
+            em_progresso: 0,
+            concluidas: 1,
+            taxa_conclusao: 50
+        });
+    });
+
+    // TESTE 23 - Migracao do banco de dados
+    test("Deve migrar banco antigo sem perder tarefas", () => {
+        const fs = require("node:fs");
+        const os = require("node:os");
+        const path = require("node:path");
+        const { DatabaseSync } = require("node:sqlite");
+
+        const pasta = fs.mkdtempSync(
+            path.join(os.tmpdir(), "techflow-")
+        );
+
+        const arquivo = path.join(pasta, "teste.db");
+
+        try {
+            const bancoAntigo = new DatabaseSync(arquivo);
+
+            try {
+                bancoAntigo.exec(`
+                    CREATE TABLE tarefas (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        titulo TEXT NOT NULL,
+                        descricao TEXT NOT NULL DEFAULT '',
+                        responsavel TEXT NOT NULL,
+                        status TEXT NOT NULL DEFAULT 'A_FAZER',
+                        criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    );
+
+                    INSERT INTO tarefas (
+                        titulo,
+                        descricao,
+                        responsavel,
+                        status
+                    )
+                    VALUES (
+                        'Tarefa antiga',
+                        'Registro anterior',
+                        'Carlos',
+                        'CONCLUIDO'
+                    );
+                `);
+            } finally {
+                bancoAntigo.close();
+            }
+
+            const bancoMigrado = criarBanco(arquivo);
+
+            try {
+                const tarefa = bancoMigrado.prepare(`
+                    SELECT * FROM tarefas WHERE id = 1
+                `).get();
+
+                expect(tarefa).toMatchObject({
+                    id: 1,
+                    titulo: "Tarefa antiga",
+                    descricao: "Registro anterior",
+                    responsavel: "Carlos",
+                    status: "CONCLUIDO",
+                    prioridade: "MEDIA"
+                });
+            } finally {
+                bancoMigrado.close();
+            }
+        } finally {
+            fs.rmSync(pasta, {
+                recursive: true,
+                force: true
+            });
+        }
+    });
+});
