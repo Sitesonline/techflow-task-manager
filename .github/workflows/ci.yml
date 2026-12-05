@@ -1,0 +1,42 @@
+name: TechFlow - Integracao Continua
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualidade:
+    name: Controle de Qualidade
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar codigo do repositorio
+        uses: actions/checkout@v6
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Verificar qualidade com ESLint
+        run: npm run lint
+
+      - name: Executar testes automatizados
+        run: npm test
+
+      - name: Verificar cobertura de codigo
+        run: npm run test:coverage
